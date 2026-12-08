@@ -45,14 +45,14 @@ if [ "${#env_files[@]}" -gt 0 ] && [ -f /boot/boot.scr ]; then
     done
     bash "${cur_dir}/spi-rules.sh"
 elif [ -d "${overlays_dir}" ]; then
-if [ -f "${overlays_dir}/rk3528-i2c0-m1.dtbo.disabled" ]; then
-    mv "${overlays_dir}/rk3528-i2c0-m1.dtbo.disabled" "${overlays_dir}/rk3528-i2c0-m1.dtbo"
-fi
-dtc -@ -I dts -O dtb -o "${dts_dir}/rk3528-spi0-cs0-spidev.dtbo" "${dts_dir}/rk3528-spi0-cs0-spidev.dts"
-cp -f "${dts_dir}/rk3528-spi0-cs0-spidev.dtbo" "${overlays_dir}/"
+#    if [ -f "${overlays_dir}/rk3528-i2c0-m1.dtbo.disabled" ]; then
+#        mv "${overlays_dir}/rk3528-i2c0-m1.dtbo.disabled" "${overlays_dir}/rk3528-i2c0-m1.dtbo"
+#    fi
+#    dtc -@ -I dts -O dtb -o "${dts_dir}/rk3528-spi0-cs0-spidev.dtbo" "${dts_dir}/rk3528-spi0-cs0-spidev.dts"
+#    cp -f "${dts_dir}/rk3528-spi0-cs0-spidev.dtbo" "${overlays_dir}/"
 
-dtc -@ -I dts -O dtb -o "${dts_dir}/pinas-sensors.dtbo" "${dts_dir}/pinas-sensors.dts"
-cp -f "${dts_dir}/pinas-sensors.dtbo" "${overlays_dir}/"
+    dtc -@ -I dts -O dtb -o "${dts_dir}/pinas-sensors.dtbo" "${dts_dir}/pinas-sensors.dts"
+    cp -f "${dts_dir}/pinas-sensors.dtbo" "${overlays_dir}/"
 else
     echo 'board not support pinas sensors, please check your board type!' >&2
     exit 1

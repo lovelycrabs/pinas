@@ -11,8 +11,8 @@ cur_dir=$(cd "$(dirname "$0")" && pwd)
 repo_root=$(cd "${cur_dir}/.." && pwd)
 dts_dir="${repo_root}/overlays/rock4d"
 overlays_dir="/boot/dtbo"
-i2c_dt_name="rk3576-i2c8-m1"
-spi_dt_name="rk3576-spi1-m0-cs0-spidev"
+#i2c_dt_name="rk3576-i2c8-m1"
+#spi_dt_name="rk3576-spi1-m0-cs0-spidev"
 
 echo 'checking INA226 kernel driver....'
 bash "${cur_dir}/install-driver.sh"
@@ -50,15 +50,15 @@ if [ "${#env_files[@]}" -gt 0 ] && [ -f /boot/boot.scr ]; then
     done
     bash "${cur_dir}/spi-rules.sh"
 elif [ -d "${overlays_dir}" ]; then
-if [ -f "${overlays_dir}/${spi_dt_name}.dtbo.disabled" ]; then
-    mv "${overlays_dir}/${spi_dt_name}.dtbo.disabled" "${overlays_dir}/${spi_dt_name}.dtbo"
-fi
-if [ -f "${overlays_dir}/${i2c_dt_name}.dtbo.disabled" ]; then
-    mv "${overlays_dir}/${i2c_dt_name}.dtbo.disabled" "${overlays_dir}/${i2c_dt_name}.dtbo"
-fi
+#    if [ -f "${overlays_dir}/${spi_dt_name}.dtbo.disabled" ]; then
+#        mv "${overlays_dir}/${spi_dt_name}.dtbo.disabled" "${overlays_dir}/${spi_dt_name}.dtbo"
+#    fi
+#    if [ -f "${overlays_dir}/${i2c_dt_name}.dtbo.disabled" ]; then
+#        mv "${overlays_dir}/${i2c_dt_name}.dtbo.disabled" "${overlays_dir}/${i2c_dt_name}.dtbo"
+#    fi
 
-dtc -@ -I dts -O dtb -o "${dts_dir}/pinas-sensors.dtbo" "${dts_dir}/pinas-sensors.dts"
-cp -f "${dts_dir}/pinas-sensors.dtbo" "${overlays_dir}/"
+    dtc -@ -I dts -O dtb -o "${dts_dir}/pinas-sensors.dtbo" "${dts_dir}/pinas-sensors.dts"
+    cp -f "${dts_dir}/pinas-sensors.dtbo" "${overlays_dir}/"
 else
     echo 'board not support pinas sensors, please check your board type!' >&2
     exit 1
