@@ -12,8 +12,9 @@ repo_root=$(cd "${cur_dir}/.." && pwd)
 dts_dir="${repo_root}/overlays/rock2a"
 overlays_dir="/boot/dtbo"
 
-echo 'checking INA226 kernel driver....'
+echo 'checking kernel driver....'
 bash "${cur_dir}/install-driver.sh"
+echo 'checking kernel driver end'
 #echo ${cur_dir}
 
 shopt -s nullglob

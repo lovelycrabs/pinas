@@ -14,10 +14,10 @@ overlays_dir="/boot/dtbo"
 #i2c_dt_name="rk3576-i2c8-m1"
 #spi_dt_name="rk3576-spi1-m0-cs0-spidev"
 
-echo 'checking INA226 kernel driver....'
+echo 'checking kernel driver....'
 bash "${cur_dir}/install-driver.sh"
 #echo ${cur_dir}
-echo 'checking INA226 kernel driver end'
+echo 'checking kernel driver end'
 
 echo 'install dtbo'
 
