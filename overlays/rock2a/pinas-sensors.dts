@@ -26,13 +26,13 @@
 				bias-disable;
 				drive-strength = <2>;
 			};
-			i2c0 {
+			i2c0-overlay {
 				i2c0m1_xfer: i2c0m1-xfer {
 					/* SCL, SDA */
 					rockchip,pins = <4 1 2 &pinas_pull_none_smt>, <4 0 2 &pinas_pull_none_smt>;
 				};
 			};
-			spi0 {
+			spi0-overlay {
 				spi0_pins: spi0-pins {
 					/* CLK, MISO, MOSI */
 					rockchip,pins = <4 12 2 &pinas_pull_none_drv_level_2>, <4 11 2 &pinas_pull_none_drv_level_2>, <4 10 2 &pinas_pull_none_drv_level_2>;

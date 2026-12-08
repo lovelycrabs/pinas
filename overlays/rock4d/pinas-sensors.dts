@@ -24,13 +24,13 @@
 				input-schmitt-enable;
 			};
 
-			i2c8 {
+			i2c8-overlay {
 				i2c8m1_xfer: i2c8m1-xfer {
 					/* SCL, SDA */
 					rockchip,pins = <1 22 10 &pinas_pull_none_smt>, <1 23 10 &pinas_pull_none_smt>;
 				};
 			};
-			spi1 {
+			spi1-overlay {
 				spi1m0_pins: spi1m0-pins {
 					/* CLK, MISO, MOSI */
 					rockchip,pins = <1 12 11 &pinas_pull_none>, <1 14 11 &pinas_pull_none>, <1 13 11 &pinas_pull_none>;

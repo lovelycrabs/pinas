@@ -24,7 +24,7 @@
                 bias-pull-up;
                 drive-strength = <1>;
             };
-            i2c8 {
+            i2c8-overlay {
                 i2c8m2_xfer: i2c8m2-xfer {
                     /*
                      * GPIO1_D6: SCL，功能 9
@@ -34,7 +34,7 @@
                                     <1 31 9 &pinas_pull_none_smt>;
                 };
             };
-            spi4 {
+            spi4-overlay {
 				spi4m2_cs0: spi4m2-cs0 {
 					rockchip,pins =
 						/* spi4_cs0_m2 */
