@@ -23,7 +23,7 @@ echo 'install dtbo'
 shopt -s nullglob
 env_files=(/boot/*Env.txt)
 shopt -u nullglob
-if [ "${#env_files[@]}" -gt 0 ]; then
+if [ "${#env_files[@]}" -gt 0 ] && [ -f /boot/boot.scr ]; then
     overlays_dir="/boot/overlay-user"
     mkdir -p "${overlays_dir}"
     dtc -@ -I dts -O dtb -o "${dts_dir}/pinas-sensors.dtbo" "${dts_dir}/pinas-sensors.dts"
