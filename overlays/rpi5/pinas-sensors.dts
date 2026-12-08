@@ -12,7 +12,7 @@
 			emc2301: emc2301@2f {
 				compatible = "microchip,emc2301";
 				reg = <0x2f>;
-                		#cooling-cells = <2>;
+                #cooling-cells = <2>;
 
 			};
 			lm75b: lm75b@48 {
@@ -40,6 +40,11 @@
 						hysteresis = <0>;
 						type = "critical";
 					};
+					temp_warm: temp-warm {
+						temperature = <37000>;
+						hysteresis = <3000>;
+						type = "active";
+					};
 					temp_hot: temp-hot {
 						temperature = <42000>;
 						hysteresis = <3000>;
@@ -60,6 +65,10 @@
 				};
 
 				cooling_maps: cooling-maps {
+					warm {
+						trip = <&temp_warm>;
+						cooling-device = <&emc2301 2 2>;
+					};
 					hot {
 						trip = <&temp_hot>;
 						cooling-device = <&emc2301 3 3>;

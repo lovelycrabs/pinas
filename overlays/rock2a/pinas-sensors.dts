@@ -6,12 +6,50 @@
 		title = "Enable PINAS-SENSORS";
 		compatible = "radxa,rock-2a", "radxa,rock-2f", "radxa,medge-rk3528a-io";
 		category = "misc";
-		exclusive = "I2C0-M1";
-		description = "Enable PINAS-SENSORS use I2C0";
+		exclusive = "I2C0-M1、SPI0-CS0";
+		description = "Enable PINAS-SENSORS use I2C0、SPI0";
 	};
+	/* Pin muxes from Linux mainline rk3528-pinctrl.dtsi.
+	 * Numeric pin offsets keep this overlay directly compilable with dtc.
+	 */
 	fragment@0 {
-		target = <&i2c0>;
+		target-path = "/pinctrl";
 		__overlay__ {
+			pinas_pull_none: pinas-pull-none {
+				bias-disable;
+			};
+			pinas_pull_none_smt: pinas-pull-none-smt {
+				bias-disable;
+				input-schmitt-enable;
+			};
+			pinas_pull_none_drv_level_2: pinas-pull-none-drv-level-2 {
+				bias-disable;
+				drive-strength = <2>;
+			};
+			i2c0 {
+				i2c0m1_xfer: i2c0m1-xfer {
+					/* SCL, SDA */
+					rockchip,pins = <4 1 2 &pinas_pull_none_smt>, <4 0 2 &pinas_pull_none_smt>;
+				};
+			};
+			spi0 {
+				spi0_pins: spi0-pins {
+					/* CLK, MISO, MOSI */
+					rockchip,pins = <4 12 2 &pinas_pull_none_drv_level_2>, <4 11 2 &pinas_pull_none_drv_level_2>, <4 10 2 &pinas_pull_none_drv_level_2>;
+				};
+				spi0_csn0: spi0-csn0 {
+					rockchip,pins = <4 14 2 &pinas_pull_none_drv_level_2>;
+				};
+			};
+		};
+	};
+
+	fragment@1 {
+		target-path = "/i2c@ffa50000";
+		__overlay__ {
+			status = "okay";
+			pinctrl-names = "default";
+			pinctrl-0 = <&i2c0m1_xfer>;
 			emc2301: emc2301@2f {
 				compatible = "microchip,emc2301";
 				reg = <0x2f>;
@@ -38,7 +76,30 @@
             };
 		};
 	};
-	fragment@1 {
+	fragment@2 {
+        /* 系统基础 DTB 中的 SPI 控制器完整路径 */
+        target-path = "/spi@ff9c0000";
+
+        __overlay__ {
+			status = "okay";
+			#address-cells = <1>;
+			#size-cells = <0>;
+			num-cs = <2>;
+			pinctrl-names = "default";
+			pinctrl-0 = <&spi0_csn0 &spi0_pins>;
+
+			max-freq = <50000000>;
+
+			spidev@0 {
+				compatible = "rockchip,spidev";
+				status = "okay";
+				reg = <0>;
+				spi-max-frequency = <50000000>;
+			};
+        };
+    };
+
+	fragment@3 {
 		target-path = "/thermal-zones";
 		__overlay__ {
 			sata_thermal: sata-thermal {
@@ -50,6 +111,11 @@
 						temperature = <60000>;
 						hysteresis = <0>;
 						type = "critical";
+					};
+					temp_warm: temp-warm {
+						temperature = <37000>;
+						hysteresis = <3000>;
+						type = "active";
 					};
 					temp_hot: temp-hot {
 						temperature = <42000>;
@@ -70,6 +136,10 @@
 				};
 
 				cooling_maps: cooling-maps {
+					warm {
+						trip = <&temp_warm>;
+						cooling-device = <&emc2301 2 2>;
+					};
 					hot {
 						trip = <&temp_hot>;
 						cooling-device = <&emc2301 3 3>;

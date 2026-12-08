@@ -2,17 +2,66 @@
 /plugin/;
 
 / {
+	compatible = "radxa,rock-5c";
 	metadata {
 		title = "Enable PINAS-SENSORS";
 		compatible = "radxa,rock-5a", "radxa,rock-5c", "radxa,rock-5d", "radxa,cm5-rpi-cm4-io";
 		category = "misc";
-		exclusive = "I2C8-M2";
-		description = "Enable PINAS-SENSORS use I2C8";
+		exclusive = "I2C8-M2、SPI-M2-CS0";
+		description = "Enable PINAS-SENSORS use I2C8、SPI4";
 	};
 
-	fragment@0 {
-		target = <&i2c8>;
-		__overlay__ {
+    fragment@0 {
+        /* 必须与基础 DTS 中 pinctrl 节点的完整路径一致 */
+        target-path = "/pinctrl";
+
+        __overlay__ {
+            pinas_pull_none_smt: pinas-pull-none-smt {
+                bias-disable;
+                input-schmitt-enable;
+            };
+            pinas_pull_up_drv_level_1: pinas-pull-up-drv-level-1 {
+                bias-pull-up;
+                drive-strength = <1>;
+            };
+            i2c8 {
+                i2c8m2_xfer: i2c8m2-xfer {
+                    /*
+                     * GPIO1_D6: SCL，功能 9
+                     * GPIO1_D7: SDA，功能 9
+                     */
+                    rockchip,pins = <1 30 9 &pinas_pull_none_smt>,
+                                    <1 31 9 &pinas_pull_none_smt>;
+                };
+            };
+            spi4 {
+				spi4m2_cs0: spi4m2-cs0 {
+					rockchip,pins =
+						/* spi4_cs0_m2 */
+						<1 3 8 &pinas_pull_up_drv_level_1>;
+				};
+				spi4m2_pins: spi4m2-pins {
+					rockchip,pins =
+						/* spi4_clk_m2 */
+						<1 2 8 &pinas_pull_up_drv_level_1>,
+						/* spi4_miso_m2 */
+						<1 0 8 &pinas_pull_up_drv_level_1>,
+						/* spi4_mosi_m2 */
+						<1 1 8 &pinas_pull_up_drv_level_1>;
+				};
+            };
+        };
+    };
+
+
+    fragment@1 {
+        /* 若控制器位于其他父节点下，需填写完整路径 */
+        target-path = "/i2c@feca0000";
+
+        __overlay__ {
+            status = "okay";
+            pinctrl-names = "default";
+            pinctrl-0 = <&i2c8m2_xfer>;
 			emc2301: emc2301@2f {
 				compatible = "microchip,emc2301";
 				reg = <0x2f>;
@@ -37,10 +86,33 @@
                 reg = <0x40>;
                 shunt-resistor = <5000>;
             };
-		};
-	};
+        };
+    };
 
-	fragment@1 {
+	fragment@2 {
+        /* 若控制器位于其他父节点下，需填写完整路径 */
+        target-path = "/spi@fecb0000";
+
+        __overlay__ {
+			status = "okay";
+			#address-cells = <1>;
+			#size-cells = <0>;
+			pinctrl-names = "default";
+			pinctrl-0 = <&spi4m2_cs0 &spi4m2_pins>;
+			max-freq = <50000000>;
+
+			spidev@0 {
+				compatible = "rockchip,spidev";
+				status = "okay";
+				reg = <0>;
+				spi-max-frequency = <50000000>;
+			};
+        };
+    };
+
+
+
+	fragment@3 {
 		target-path = "/thermal-zones";
 		__overlay__ {
 			sata_thermal: sata-thermal {
@@ -52,6 +124,11 @@
 						temperature = <60000>;
 						hysteresis = <0>;
 						type = "critical";
+					};
+					temp_warm: temp-warm {
+						temperature = <37000>;
+						hysteresis = <3000>;
+						type = "active";
 					};
 					temp_hot: temp-hot {
 						temperature = <42000>;
@@ -72,6 +149,10 @@
 				};
 
 				cooling_maps: cooling-maps {
+					warm {
+						trip = <&temp_warm>;
+						cooling-device = <&emc2301 2 2>;
+					};
 					hot {
 						trip = <&temp_hot>;
 						cooling-device = <&emc2301 3 3>;

@@ -1,0 +1,11 @@
+product_uuid 9a73e8c1-4b26-4f90-a6d5-2c81b7e3046f
+product_id 0x1595
+product_ver 0x0101
+vendor "heng"
+product "PINAS 4S HAT"
+
+# 向树莓派提供 5A
+current_supply 5000
+
+# overlay 名称，不带 .dtbo 后缀
+dt_blob "pciex1-compat-pi5,no-mip"

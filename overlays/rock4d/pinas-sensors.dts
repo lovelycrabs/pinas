@@ -7,12 +7,47 @@
 		title = "Enable PINAS-SENSORS";
 		compatible = "radxa,cm4-rpi-cm4-io", "radxa,cm4-io", "radxa,rock-4d", "radxa,nx4-c200";
 		category = "misc";
-		exclusive = "I2C8-M1";
-		description = "Enable PINAS-SENSORS use I2C8";
+		exclusive = "I2C8-M1、SPI1-M0-CS0";
+		description = "Enable PINAS-SENSORS use I2C8、SPI1";
 	};
+	/* Pin muxes from Linux mainline rk3576-pinctrl.dtsi.
+	 * Numeric pin offsets keep this overlay directly compilable with dtc.
+	 */
 	fragment@0 {
-		target = <&i2c8>;
+		target-path = "/pinctrl";
 		__overlay__ {
+			pinas_pull_none: pinas-pull-none {
+				bias-disable;
+			};
+			pinas_pull_none_smt: pinas-pull-none-smt {
+				bias-disable;
+				input-schmitt-enable;
+			};
+
+			i2c8 {
+				i2c8m1_xfer: i2c8m1-xfer {
+					/* SCL, SDA */
+					rockchip,pins = <1 22 10 &pinas_pull_none_smt>, <1 23 10 &pinas_pull_none_smt>;
+				};
+			};
+			spi1 {
+				spi1m0_pins: spi1m0-pins {
+					/* CLK, MISO, MOSI */
+					rockchip,pins = <1 12 11 &pinas_pull_none>, <1 14 11 &pinas_pull_none>, <1 13 11 &pinas_pull_none>;
+				};
+				spi1m0_csn0: spi1m0-csn0 {
+					rockchip,pins = <1 15 11 &pinas_pull_none>;
+				};
+			};
+		};
+	};
+
+	fragment@1 {
+		target-path = "/i2c@2acb0000";
+		__overlay__ {
+			status = "okay";
+			pinctrl-names = "default";
+			pinctrl-0 = <&i2c8m1_xfer>;
 			emc2301: emc2301@2f {
 				compatible = "microchip,emc2301";
 				reg = <0x2f>;
@@ -39,7 +74,28 @@
             };
 		};
 	};
-	fragment@1 {
+	fragment@2 {
+        /* 系统基础 DTB 中的 SPI 控制器完整路径 */
+        target-path = "/spi@2ad00000";
+
+        __overlay__ {
+			status = "okay";
+			#address-cells = <1>;
+			#size-cells = <0>;
+			pinctrl-names = "default";
+			pinctrl-0 = <&spi1m0_csn0 &spi1m0_pins>;
+			max-freq = <50000000>;
+
+			spidev@0 {
+				compatible = "rockchip,spidev";
+				status = "okay";
+				reg = <0>;
+				spi-max-frequency = <50000000>;
+			};
+        };
+    };
+
+	fragment@3 {
 		target-path = "/thermal-zones";
 		__overlay__ {
 			sata_thermal: sata-thermal {
@@ -51,6 +107,11 @@
 						temperature = <60000>;
 						hysteresis = <0>;
 						type = "critical";
+					};
+					temp_warm: temp-warm {
+						temperature = <37000>;
+						hysteresis = <3000>;
+						type = "active";
 					};
 					temp_hot: temp-hot {
 						temperature = <42000>;
@@ -71,6 +132,10 @@
 				};
 
 				cooling_maps: cooling-maps {
+					warm {
+						trip = <&temp_warm>;
+						cooling-device = <&emc2301 2 2>;
+					};
 					hot {
 						trip = <&temp_hot>;
 						cooling-device = <&emc2301 3 3>;
